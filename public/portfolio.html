@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Портфолио мастера</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #f8f9fa;
+            padding: 30px 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e95e4a;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2rem;
+        }
+        
+        .close-btn {
+            background: #e95e4a;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.2s;
+        }
+        
+        .close-btn:hover {
+            background: #c43a2b;
+        }
+        
+        .master-info {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .master-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .master-spec {
+            color: #e95e4a;
+            font-size: 1.1rem;
+        }
+        
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .gallery-item {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        
+        .gallery-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .gallery-item p {
+            padding: 15px;
+            text-align: center;
+            color: #666;
+            font-weight: 500;
+        }
+        
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        .error {
+            text-align: center;
+            padding: 50px;
+            color: #d32f2f;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Портфолио мастера</h1>
+            <button class="close-btn" onclick="window.close()">✕ Закрыть</button>
+        </div>
+        
+        <div class="master-info">
+            <div class="master-name" id="masterName">Загрузка...</div>
+            <div class="master-spec" id="masterSpec"></div>
+        </div>
+        
+        <div class="gallery" id="gallery">
+            <div class="loading">Загрузка фотографий...</div>
+        </div>
+    </div>
+
+    <script>
+        // ПОЛУЧАЕМ ID МАСТЕРА ИЗ URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const masterId = urlParams.get('master');
+
+        // ЗАГРУЗКА ДАННЫХ ИЗ DATA.JSON
+        fetch('/api/data.json')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки данных');
+                }
+                return response.json();
+            })
+            .then(data => {
+                // Находим мастера по ID
+                const master = data.masters.find(m => m.id == masterId);
+                
+                if (master) {
+                    // Устанавливаем имя и специализацию
+                    document.getElementById('masterName').textContent = master.name;
+                    document.getElementById('masterSpec').textContent = master.speciality;
+                    
+                    // Загружаем фотографии для мастера
+                    loadPortfolio(master.id, master.name, master.speciality);
+                } else {
+                    document.getElementById('masterName').textContent = 'Мастер не найден';
+                    document.getElementById('gallery').innerHTML = '<div class="error">Мастер не найден</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка:', error);
+                document.getElementById('masterName').textContent = 'Ошибка загрузки';
+                document.getElementById('gallery').innerHTML = '<div class="error">Не удалось загрузить данные мастера</div>';
+            });
+
+        // ФУНКЦИЯ ЗАГРУЗКИ ПОРТФОЛИО
+        function loadPortfolio(masterId, masterName, masterSpec) {
+            const gallery = document.getElementById('gallery');
+            
+            // 👇 ЗДЕСЬ ТЫ ВСТАВЛЯЕШЬ ФОТОГРАФИИ ДЛЯ КАЖДОГО МАСТЕРА
+            // Просто меняй пути к фото и подписи под ними
+            
+            if (masterId == 1) { // Казакова Айдай - Маникюр
+                gallery.innerHTML = `
+                    <div class="gallery-item">
+                        <img src="/images/1.jpg" alt="Маникюр 1">
+                        <p>Френч маникюр</p>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="/images/2.jpg" alt="Маникюр 2">
+                        <p>Красный дизайн</p>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="/images/3.jpg" alt="Маникюр 3">
+                        <p>Нюдовый маникюр</p>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="/images/4.jpg" alt="Маникюр 4">
+                        <p>Дизайн со стразами</p>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="/images/5.jpg" alt="Маникюр 5">
+                        <p>Омбре</p>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="/images/6.jpg" alt="Маникюр 6">
+                        <p>Кошачий глаз</p>
+                    </div>
+                `;
+            } else if (masterId == 2) { // Жылдыз - Визажист
+                gallery.innerHTML = `
+                    <div class="gallery-item">
+                        <img src="/images/11.jpg" alt="Макияж 1">
+                        <p>Свадебный макияж</p>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="/images/12.jpg" alt="Макияж 2">
+                        <p>Вечерний макияж</p>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="/images/13.jpg" alt="Макияж 3">
+                        <p>Дневной макияж</p>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="/images/14.jpg" alt="Макияж 4">
+                        <p>Smoky eyes</p>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="/images/15.jpg" alt="Макияж 5">
+                        <p>Нюдовый макияж</p>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="/images/16.jpg" alt="Макияж 6" onerror="this.src='https://via.placeholder.com/300x400?text=Вечерний+2'">
+                        <p>Вечерний макияж</p>
+                    </div>  
+                `;
+            } else if (masterId == 3) { // Руз - LashMaker
+                gallery.innerHTML = `
+                    <div class="gallery-item">
+                        <img src="/images/111.jpg" alt="Ресницы 1">
+                        <p>Классическое наращивание</p>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="/images/222.jpg" alt="Ресницы 2">
+                        <p>2D объем</p>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="/images/333.jpg" alt="Ресницы 3">
+                        <p>3D объем</p>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="/images/444.jpg" alt="Ресницы 4">
+                        <p>Ламинирование</p>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="/images/555.jpg" alt="Ресницы 5">
+                        <p>Аниме эффект</p>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="/images/666.jpg" alt="Ресницы 6">
+                        <p>Лисий эффект</p>
+                    </div>
+                `;
+            } else {
+                gallery.innerHTML = '<div class="error">Портфолио для этого мастера не найдено</div>';
+            }
+        }
+    </script>
+</body>
+</html>
